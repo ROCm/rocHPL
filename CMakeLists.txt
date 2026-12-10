@@ -167,7 +167,14 @@ endif()
 set_target_properties(rochpl PROPERTIES VERSION ${rochpl_VERSION})
 set_target_properties(rochpl PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-set_target_properties(rochpl PROPERTIES LINKER_LANGUAGE CXX)
+# Use the HIP linker language (amdclang++ with --hip-link) when the native
+# HIP language is available (e.g. FindHIP.cmake compatibility shim shipped
+# with ROCm 10.3.0+); otherwise fall back to the legacy CXX path.
+if(DEFINED CMAKE_HIP_COMPILER)
+  set_target_properties(rochpl PROPERTIES LINKER_LANGUAGE HIP)
+else()
+  set_target_properties(rochpl PROPERTIES LINKER_LANGUAGE CXX)
+endif()
 
 target_link_options(rochpl PRIVATE "-fopenmp")
 
@@ -176,7 +183,11 @@ if(MPI_GTL)
   target_link_libraries(rochpl PRIVATE "${GTL_LIB}")
 endif()
 
-set_target_properties(rochpl PROPERTIES HIP_ARCHITECTURES "${DEFAULT_AMDGPU_TARGETS}")
+# DEFAULT_AMDGPU_TARGETS is never defined in this project, which leaves
+# HIP_ARCHITECTURES empty and breaks CMake generate with the new native-HIP
+# FindHIP shim ("HIP_ARCHITECTURES is empty for target"). Use the TARGETS
+# list built above (same architectures passed to --offload-arch).
+set_target_properties(rochpl PROPERTIES HIP_ARCHITECTURES "${TARGETS}")
 
 # Configure a header file to pass the rocHPL version
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/include/hpl_version.hpp.in"
