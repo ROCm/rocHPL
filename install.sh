@@ -32,14 +32,21 @@ supported_distro( )
     exit 2
   fi
 
-  case "${ID}" in
-    debian|linuxmint|ubuntu|centos|rhel|fedora|sles|opensuse-leap|tencentos)
-        true
-        ;;
-    *)  printf "This script is currently supported on Debian, Linuxmint, Ubuntu, CentOS, RHEL, Fedora and SLES\n"
-        exit 2
-        ;;
-  esac
+  # One list, used both to decide and to report. Keeping the accepted set and
+  # the message in step by hand had already drifted: tencentos and
+  # opensuse-leap were accepted while the message named neither.
+  local supported_ids="debian linuxmint ubuntu centos rhel fedora sles opensuse-leap tencentos"
+
+  local id
+  for id in ${supported_ids}; do
+    if [ "${ID}" = "${id}" ]; then
+      return 0
+    fi
+  done
+
+  printf "This script is currently supported on: %s\n" "${supported_ids}"
+  printf "/etc/os-release reports ID=%s\n" "${ID}"
+  exit 2
 }
 
 exit_with_error( )
