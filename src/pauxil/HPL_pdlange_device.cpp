@@ -281,7 +281,7 @@ double HPL_pdlange(const HPL_T_grid* GRID,
        */
       if(mycol == 0) {
         int id;
-        CHECK_ROCBLAS_ERROR(rocblas_idamax(handle, nq, WORK, 1, &id));
+        CHECK_ROCBLAS_ERROR(rocblas_idamax(handle, mp, WORK, 1, &id));
         CHECK_HIP_ERROR(hipMemcpy(
             &v0, WORK + id - 1, 1 * sizeof(double), hipMemcpyDeviceToHost));
         v0 = Mabs(v0);
