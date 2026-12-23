@@ -45,7 +45,7 @@ mpirun_rochpl -P <P> -Q <P> -N <N> --NB <NB> -f <frac>
 # P       - is the number of rows in the MPI grid
 # Q       - is the number of columns in the MPI grid
 # N       - is the total number of rows/columns of the global matrix
-# NB      - is the panel size in the blocking algorithm
+# NB      - is the panel size in the blocking algorithm (at most 1024)
 # frac    - is the split-update fraction (imporant for hiding some MPI
             communication)
 ```

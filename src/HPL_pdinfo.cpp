@@ -367,6 +367,17 @@ void HPL_pdinfo(int          ARGC,
         MPI_Finalize();
         exit(1);
       }
+      if(nb > HPL_MAX_NB) {
+        if(rank == 0)
+          HPL_pwarn(stderr,
+                    __LINE__,
+                    "HPL_pdinfo",
+                    "NB = %d is not supported, the maximum is %d. Exiting ...",
+                    nb,
+                    HPL_MAX_NB);
+        MPI_Finalize();
+        exit(1);
+      }
     }
     if(strcmp(ARGV[i], "-f") == 0 || strcmp(ARGV[i], "--frac") == 0) {
       frac = atof(ARGV[i + 1]);
@@ -670,6 +681,16 @@ void HPL_pdinfo(int          ARGC,
         lineptr += strlen(num) + 1;
         if((NB[i] = atoi(num)) < 1) {
           HPL_pwarn(stderr, __LINE__, "HPL_pdinfo", "Value of NB less than 1");
+          error = 1;
+          goto label_error;
+        }
+        if(NB[i] > HPL_MAX_NB) {
+          HPL_pwarn(stderr,
+                    __LINE__,
+                    "HPL_pdinfo",
+                    "NB = %d is not supported, the maximum is %d",
+                    NB[i],
+                    HPL_MAX_NB);
           error = 1;
           goto label_error;
         }

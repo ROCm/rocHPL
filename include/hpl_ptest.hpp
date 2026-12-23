@@ -54,6 +54,7 @@ typedef struct HPL_S_test {
  */
 #define HPL_LINE_MAX 256
 #define HPL_MAX_PARAM 20
+#define HPL_MAX_NB 1024 /* threads per block in the panel kernels */
 #define HPL_ISEED 100
 /*
  * ---------------------------------------------------------------------
